@@ -43,7 +43,7 @@ _ysu_config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ysu"
 : "${YSU_AUTO_DECAY_THRESHOLD:=10}"
 
 # Message template
-: "${YSU_MESSAGE_FORMAT:={prefix} {arrow} {message}}"
+[[ -z "${YSU_MESSAGE_FORMAT+x}" ]] && YSU_MESSAGE_FORMAT="{prefix} {arrow} {message}"
 
 # Theme settings
 : "${YSU_THEME:=dark}"
