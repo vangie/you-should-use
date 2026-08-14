@@ -41,10 +41,10 @@ _config_file="$_config_dir/config.$_format"
 : "${YSU_LLM_MODEL:=auto}"
 : "${YSU_LLM_MODE:=single}"
 : "${YSU_INSTALL_HINT:=true}"
-: "${YSU_MESSAGE_FORMAT:={prefix} {arrow} {message}}"
 : "${YSU_THEME:=dark}"
 : "${YSU_DARK_THEME:=tokyo-night}"
 : "${YSU_LIGHT_THEME:=solarized}"
+[[ -z "${YSU_MESSAGE_FORMAT+x}" ]] && YSU_MESSAGE_FORMAT="{prefix} {arrow} {message}"
 
 # --- Color initialization ---
 _C_RESET=$'\e[0m'
