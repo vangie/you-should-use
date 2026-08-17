@@ -563,13 +563,19 @@ _ysu_check_aliases() {
     # Expand chained aliases for matching
     expanded_value="$(_ysu_expand_alias "$alias_value")"
 
-    # Check if the typed command starts with the expanded alias value
+    # Check if the typed command starts with the expanded alias value, on
+    # a word boundary (the expansion must end where an argument would
+    # begin — otherwise "cd ../../" would false-match
+    # "cd ../../another/path", a path the alias can't actually reach).
     if [[ "$typed_command" == "${expanded_value}"* ]]; then
-      # Prefer longer expanded matches (more specific)
-      if [[ -z "$found_expanded" ]] || [[ ${#expanded_value} -gt ${#found_expanded} ]]; then
-        found_alias="$alias_name"
-        found_value="$alias_value"
-        found_expanded="$expanded_value"
+      local remainder="${typed_command#"$expanded_value"}"
+      if [[ -z "$remainder" || "$remainder" == " "* ]]; then
+        # Prefer longer expanded matches (more specific)
+        if [[ -z "$found_expanded" ]] || [[ ${#expanded_value} -gt ${#found_expanded} ]]; then
+          found_alias="$alias_name"
+          found_value="$alias_value"
+          found_expanded="$expanded_value"
+        fi
       fi
     fi
   done
@@ -594,10 +600,13 @@ _ysu_check_aliases() {
       [[ "$first_word" == "$alias_name" ]] && continue
       expanded_value="$(_ysu_expand_alias "$alias_value")"
       if [[ "$typed_command" == "${expanded_value}"* ]]; then
-        if [[ -z "$found_expanded" ]] || [[ ${#expanded_value} -gt ${#found_expanded} ]]; then
-          found_alias="$alias_name"
-          found_value="$alias_value"
-          found_expanded="$expanded_value"
+        local remainder="${typed_command#"$expanded_value"}"
+        if [[ -z "$remainder" || "$remainder" == " "* ]]; then
+          if [[ -z "$found_expanded" ]] || [[ ${#expanded_value} -gt ${#found_expanded} ]]; then
+            found_alias="$alias_name"
+            found_value="$alias_value"
+            found_expanded="$expanded_value"
+          fi
         fi
       fi
     done

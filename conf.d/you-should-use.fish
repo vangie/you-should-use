@@ -510,10 +510,17 @@ function _ysu_check_aliases
             _ysu_is_ignored_alias $abbr_name; and continue
             test "$first_word" = "$abbr_name"; and continue
 
+            # Prefix match on a word boundary (the expansion must end
+            # where an argument would begin — otherwise "cd ../../" would
+            # false-match "cd ../../another/path", a path the
+            # abbreviation can't actually reach).
             if string match -q -- "$abbr_value*" $typed_command
-                if test -z "$found_value" -o (string length -- $abbr_value) -gt (string length -- "$found_value")
-                    set found_alias $abbr_name
-                    set found_value $abbr_value
+                set -l remainder (string sub -s (math (string length -- $abbr_value) + 1) -- $typed_command)
+                if test -z "$remainder" -o -n (string match -r '^ ' -- $remainder)
+                    if test -z "$found_value" -o (string length -- $abbr_value) -gt (string length -- "$found_value")
+                        set found_alias $abbr_name
+                        set found_value $abbr_value
+                    end
                 end
             end
         end
