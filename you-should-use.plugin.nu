@@ -306,12 +306,18 @@ def _ysu_check_aliases [typed_command: string] {
 
         (_ysu_is_ignored_alias $name) | if $in { continue }
 
-        # Check if typed command starts with alias expansion
+        # Check if typed command starts with alias expansion, on a word
+        # boundary (the expansion must end where an argument would begin —
+        # otherwise "cd ../../" would false-match "cd ../../another/path",
+        # a path the alias can't actually reach).
         if ($cmd | str starts-with $expansion) {
-            # Prefer longer match
-            if ($expansion | str length) > ($best_match | str length) {
-                $best_match = $expansion
-                $best_alias = $name
+            let remainder = ($cmd | str substring ($expansion | str length)..)
+            if ($remainder | is-empty) or ($remainder | str starts-with " ") {
+                # Prefer longer match
+                if ($expansion | str length) > ($best_match | str length) {
+                    $best_match = $expansion
+                    $best_alias = $name
+                }
             }
         }
     }

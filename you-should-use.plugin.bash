@@ -575,11 +575,17 @@ _ysu_check_aliases() {
     _ysu_is_ignored_alias "$alias_name" && continue
     [[ "$first_word" == "$alias_name" ]] && continue
 
-    # Check if the typed command starts with the alias value
+    # Check if the typed command starts with the alias value, on a word
+    # boundary (the alias value must end where an argument would begin —
+    # otherwise "cd ../../" would false-match "cd ../../another/path",
+    # a path the alias can't actually reach).
     if [[ "$typed_command" == "${alias_value}"* ]]; then
-      if [[ -z "$found_value" ]] || [[ ${#alias_value} -gt ${#found_value} ]]; then
-        found_alias="$alias_name"
-        found_value="$alias_value"
+      local remainder="${typed_command#"$alias_value"}"
+      if [[ -z "$remainder" || "$remainder" == " "* ]]; then
+        if [[ -z "$found_value" ]] || [[ ${#alias_value} -gt ${#found_value} ]]; then
+          found_alias="$alias_name"
+          found_value="$alias_value"
+        fi
       fi
     fi
   done < <(alias 2>/dev/null)
